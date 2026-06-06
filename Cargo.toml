@@ -2,6 +2,8 @@
 name = "textwordsearch"
 version = "0.1.0"
 edition = "2024"
+authors = ["lostbombus <288975058+lostbombus@users.noreply.github.com>"]
+license = "GPL-3.0-or-later"
 
 [dependencies]
 color-eyre = "0.6.5"
