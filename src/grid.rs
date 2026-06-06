@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 
-#[derive(Clone)]
+#[derive(Debug, Clone)]
 pub struct Grid {
     size: usize,
     map: HashMap<(usize,usize), char>
@@ -60,47 +60,6 @@ impl Grid {
                     d.push((r,c));
                 }
             }
-        }
-        d
-    }
-
-    pub fn horizontal_span(length: usize) -> Vec<(usize,usize)> {
-        let mut h = Vec::new();
-        for c in 0..length {
-            h.push((0, c));
-        }
-        h
-    }
-
-    pub fn vertical_span(length: usize) -> Vec<(usize,usize)> {
-        let mut v = Vec::new();
-        for r in 0..length {
-            v.push((r,0));
-        }
-        v
-    }
-
-    pub fn diagonal_left_span(length: usize) -> Vec<(usize,usize)> {
-        let mut d = Vec::new();
-        let mut r = 0;
-        let mut c = length - 1;
-        while c >= 0 {
-            d.push((r,c));
-            r = r + 1;
-            if c > 0 { c = c - 1; } else { break; }
-        }
-        d
-    }
-
-
-    pub fn diagonal_right_span(length: usize) -> Vec<(usize,usize)> {
-        let mut d = Vec::new();
-        let mut r = 0;
-        let mut c = 0;
-        while r < length {
-            d.push((r,c));
-            r = r + 1;
-            c = c + 1;
         }
         d
     }

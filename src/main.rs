@@ -1,9 +1,14 @@
 mod grid;
 mod wordsearch;
-
+mod wsgen;
+mod span;
+mod events;
+mod tui;
+mod wswidget;
 
 use crate::wordsearch::WordSearch;
 use crate::grid::Grid;
+use crate::tui::run;
 
 fn show_grid(grid: &Grid) {
     println!();
@@ -51,27 +56,18 @@ fn show_grid_and_solution(grid: &Grid, solution: &Grid) {
 
 
 pub fn wsbt() {
-    let words = [
-        "film", "cinema", "movie", "actor",
-        "prop", "emmy", "plot", "script"
-    ];
-    let ws = WordSearch::new(&words);
-    let (grid,solution) = ws.generate_grid_with_solution(10).unwrap();
-    show_grid_and_solution(&grid, &solution);
-    for w in words {
-        println!("{}", w);
-    }
 
     let words = [
         "OAK", "HICKORY", "MAPLE", "SASSAFRAS", "DOGWOOD", "MAGNOLIA", "WILLOW", "PINE", "SPRUCE", "CEDAR", "BEECH", "ELM", "ASH", "POPLAR", "SYCAMORE", "JUNIPER", "HOLLY", "SUMAC", "VIBURNUM", "CROSSVINE", "GOLDENROD", "ASTER", "MILKWEED", "BLAZINGSTAR", "CONEFLOWER", "BEEBALM", "JOEPYEWEED", "TRILLIUM", "FERN", "MOSS"
     ];
+
+//    let words = [
+//        "OAK", "HICKORY", "MAPLE", "SASSAFRAS", "DOGWOOD" 
+//    ];
     let ws = WordSearch::new(&words);
-    let (grid,solution) = ws.generate_grid_with_solution(11).unwrap();
-    show_grid_and_solution(&grid, &solution);
-//    show_grid(&grid);
-    for w in words {
-        println!("{}", w);
-    }
+    let (puzzle, solution) = ws.generate_puzzle(14).unwrap();
+    run(puzzle, solution);
+    
 }
 
 fn main() {
