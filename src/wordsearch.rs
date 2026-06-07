@@ -35,13 +35,6 @@ impl WordSearch {
         }
     }
 
-    fn fill_dots(grid: &mut Grid) {
-        for (r,c) in grid.unfilled() {
-            grid.set(r,c, '.');
-        }
-
-    }
-
     pub fn generate(&self, size: usize) -> Result<(Grid,Vec<WordSpan>), String> {
         let mut wsg = WSGen::new(size);
         let mut sorted_words: Vec<String> = self.words.clone().into_iter()

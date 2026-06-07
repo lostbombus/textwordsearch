@@ -1,7 +1,6 @@
 use rand::prelude::SliceRandom;
 use std::cmp::Ordering;
 
-use crate::Grid;
 
 #[derive(Debug, PartialEq, Clone, Copy, Hash, Eq)]
 pub enum SpanDir {
@@ -41,7 +40,7 @@ impl WordSpan {
     }
 
     pub fn span(&self) -> Span {
-        self.span.clone()
+        self.span
     }
 }
 
@@ -71,7 +70,7 @@ impl Span {
                 _ => (0, 0)
             };
             let mut span = Span::new(start.0, start.1, length, *dir);
-            spans.push(span.clone());
+            spans.push(span);
             span.reverse();
             spans.push(span);
         }
@@ -169,15 +168,6 @@ impl Span {
         Some(Self {
             pos, dir, len, reverse
         })
-    }
-
-    pub fn grid_word(&self, grid: &Grid) -> Option<String> {
-        let mut word = Vec::new();
-        for cell in self.span()? {
-            let l = grid.get(cell.0, cell.1)?;
-            word.push(l);
-        }
-        Some(word.iter().collect())
     }
 
 }

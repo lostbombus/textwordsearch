@@ -2,15 +2,12 @@ use ratatui::{
     self,
     buffer::Buffer,
     layout::{ Rect, Constraint, Layout, Alignment, },
-    style::{ Stylize, Style, Color },
-    text::{ Span as RatSpan, Line },
-    widgets::{ Widget, Paragraph, Block, Borders },
-    widgets::canvas::{ Canvas, Circle },
+    style::{ Style, Color },
+    widgets::{ Widget, Paragraph,},
 };
 use std::collections::HashMap;
 
 use crate::Grid;
-use crate::span::Span;
 
 
 pub struct WSWidget {
@@ -72,7 +69,7 @@ impl WSWidget {
     pub fn render_grid(&self, area: Rect, buf: &mut Buffer) {
         for (cell, region) in self.cell_regions(&area).iter() {
             let default_style = Style::default();
-            let style = self.cell_styles.get(cell).or(Some(&default_style)).unwrap();
+            let style = self.cell_styles.get(cell).unwrap_or(&default_style);
             if let Some(c) = self.grid.get(cell.0, cell.1) {
                 Paragraph::new(format!("{}", c))
                     .style(*style)

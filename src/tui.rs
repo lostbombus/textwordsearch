@@ -1,6 +1,6 @@
 use color_eyre::{
     self,
-    eyre::{bail, WrapErr},
+    eyre::{WrapErr},
     Result,
 };
 use ratatui::{
@@ -15,7 +15,6 @@ use ratatui::{
 use crossterm:: {
     self,
     event::{ KeyEvent, KeyCode, KeyModifiers, MouseEvent },
-    terminal::{ size },
 };
 use crossterm::event::{DisableMouseCapture, EnableMouseCapture};
 use crate::events::{
@@ -66,8 +65,8 @@ impl Tui {
 
     pub fn run(&mut self, terminal: &mut DefaultTerminal) -> Result<()> {
         while !self.exit {
-            terminal.draw(|frame| self.update(frame))?;
-            self.handle_events().wrap_err("handle events failed");
+            let _ = terminal.draw(|frame| self.update(frame))?;
+            let _ = self.handle_events().wrap_err("handle events failed");
         }
         Ok(())
     }
@@ -85,7 +84,10 @@ impl Tui {
     fn handle_key_event(&mut self, key_event: KeyEvent) -> Result<()> {
         match key_event.code {
             KeyCode::Char('q') if key_event.modifiers == KeyModifiers::CONTROL
-                => Ok(self.exit()),
+                => {
+                self.exit();
+                Ok(())
+            }
             _ => Ok(()),
         }
     }
@@ -133,12 +135,7 @@ impl Tui {
                         self.selected = Some(cell);
                     }
                 },
-                (None, Some(selected)) => {
-
-                },
-                (None, None) => {
-
-                },
+                _ => {},
             }
         }
         Ok(())
@@ -149,7 +146,6 @@ impl Tui {
         match self.event_handler.next()? {
             Event::Key(k) => self.handle_key_event(k),
             Event::Mouse(m) => self.handle_mouse_event(m),
-            _ => Ok(()),
         }
     }
 
