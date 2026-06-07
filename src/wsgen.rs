@@ -29,7 +29,7 @@ impl WSGen {
 
     fn wordspan_score(&self, wordspan: &WordSpan) -> Option<usize> {
         let mut score = 0;
-        for (r,c,l) in wordspan.wordspan().unwrap().iter() {
+        for (r,c,l) in &wordspan.wordspan().unwrap() {
             if let Some(g) = self.grid.get(*r,*c) {
                 if *l == g {
                     score += 1;
@@ -114,7 +114,7 @@ impl WSGen {
         if let Some(word) = self.word.clone() {
             if let Some(spans) = self.word_spans.get_mut(&word) {
                 if let Some(span) = spans.pop() {
-                    let wordspan = WordSpan::new(word.to_string(), &span);
+                    let wordspan = WordSpan::new(word.clone(), &span);
                     self.apply_wordspan(&wordspan);
                     Ok(wordspan)
                 } else {
@@ -129,7 +129,7 @@ impl WSGen {
     }
 
     fn unapply_span(&mut self, span: &Span) {
-        for (r,c) in span.span().unwrap().iter() {
+        for (r,c) in &span.span().unwrap() {
             if let Some(n) = self.overlaps.get(&(*r,*c)) {
                 if *n > 1 {
                     self.overlaps.insert((*r,*c), n-1);

@@ -16,7 +16,7 @@ impl WordSearch {
     
     pub fn new(words: &[&str]) -> Self {
         let words: Vec<String> = words.iter()
-            .map(|d| d.to_string())
+            .map(std::string::ToString::to_string)
             .collect();
 
         Self {
@@ -44,12 +44,11 @@ impl WordSearch {
 
         while let Some(word) = sorted_words.pop() {
             wsg.load_word(&word)?;
-            match wsg.apply() {
-                Ok(ws) => { wordspans.push(ws); },
-                Err(_) => {
-                    let word = wsg.backtrack()?;
-                    sorted_words.push(word);
-                },
+            if let Ok(ws) = wsg.apply() {
+                wordspans.push(ws);
+            } else {
+                let word = wsg.backtrack()?;
+                sorted_words.push(word);
             }
         }
 
