@@ -39,7 +39,7 @@ impl Grid {
     pub fn row(&self, row: usize) -> Vec<Option<char>> {
         let mut s = Vec::new();
         for c in 0..self.size {
-            s.push(self.map.get(&(row,c)).copied());
+            s.push(self.map.get(&(row,c)).copied())
         }
         s
     }

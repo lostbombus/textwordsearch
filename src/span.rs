@@ -64,7 +64,7 @@ impl Span {
 
     pub fn all(length: usize) -> Vec<Self> {
         let mut spans = Vec::new();
-        for dir in &[SpanDir::H, SpanDir::V, SpanDir::L, SpanDir::R] {
+        for dir in [SpanDir::H, SpanDir::V, SpanDir::L, SpanDir::R].iter() {
             let start = match dir {
                 SpanDir::L => (0, length - 1),
                 _ => (0, 0)
@@ -90,15 +90,19 @@ impl Span {
 
     pub fn max_row(&self) -> usize {
         match self.dir {
+            SpanDir::V => self.pos.0 + self.len - 1,
+            SpanDir::L => self.pos.0 + self.len - 1,
             SpanDir::H => self.pos.0,
-            SpanDir::V | SpanDir::L | SpanDir::R => self.pos.0 + self.len - 1,
+            SpanDir::R => self.pos.0 + self.len - 1,
         }
     }
 
     pub fn max_column(&self) -> usize {
         match self.dir {
-            SpanDir::V | SpanDir::L => self.pos.1,
-            SpanDir::R | SpanDir::H => self.pos.1 + self.len - 1,
+            SpanDir::V => self.pos.1,
+            SpanDir::L => self.pos.1,
+            SpanDir::R => self.pos.1 + self.len - 1,
+            SpanDir::H => self.pos.1 + self.len - 1,
         }
     }
 
@@ -162,7 +166,7 @@ impl Span {
             _ => { return None; }
         };
         Some(Self {
-            pos, len, dir, reverse
+            pos, dir, len, reverse
         })
     }
 

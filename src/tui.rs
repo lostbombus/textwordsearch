@@ -81,29 +81,30 @@ impl Tui {
         self.exit = true;
     }
 
-    fn handle_key_event(&mut self, key_event: KeyEvent) {
+    fn handle_key_event(&mut self, key_event: KeyEvent) -> Result<()> {
         match key_event.code {
             KeyCode::Char('q') if key_event.modifiers == KeyModifiers::CONTROL
                 => {
                 self.exit();
-            },
-            _ => {},
+                Ok(())
+            }
+            _ => Ok(()),
         }
     }
 
     fn set_grid_styles(&mut self) {
         
-        for ws in &self.solved {
-            for cell in &ws.span().span().unwrap() {
+        for ws in self.solved.iter() {
+            for cell in ws.span().span().unwrap().iter() {
                 self.wswidget.cell_highlight(*cell);
             }
         }
 
     }
 
-    fn handle_mouse_event(&mut self, mouse_event: MouseEvent) {
+    fn handle_mouse_event(&mut self, mouse_event: MouseEvent) -> Result<()> {
         if let Some(area) = self.grid_area {
-            let mcell = self.wswidget.cell_at(area, mouse_event.row, mouse_event.column);
+            let mcell = self.wswidget.cell_at(&area, mouse_event.row, mouse_event.column);
             let mselected = self.selected;
             match (mcell, mselected) {
                 (Some(cell), Some(selected)) => {
@@ -137,6 +138,7 @@ impl Tui {
                 _ => {},
             }
         }
+        Ok(())
     }
 
 
@@ -145,7 +147,6 @@ impl Tui {
             Event::Key(k) => self.handle_key_event(k),
             Event::Mouse(m) => self.handle_mouse_event(m),
         }
-        Ok(())
     }
 
     fn layout() -> Layout {
@@ -158,7 +159,7 @@ impl Tui {
 
     fn draw_words(&self, frame: &mut Frame, area: Rect) {
         let mut w = Vec::new();
-        for ws in &self.solution {
+        for ws in self.solution.iter() {
             let u = format!(" {} ", ws.word());
             let u = if self.solved.contains(ws) {
                 RatSpan::styled(u, Style::new().black().on_green())
