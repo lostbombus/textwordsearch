@@ -56,7 +56,7 @@ impl Grid {
         let mut d = Vec::new();
         for r in 0..self.size {
             for c in 0..self.size {
-                if self.map.contains_key(&(r,c)) {
+                if self.map.get(&(r,c)) == None {
                     d.push((r,c));
                 }
             }

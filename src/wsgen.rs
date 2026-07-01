@@ -65,9 +65,9 @@ impl WSGen {
     pub fn load_word(&mut self, word: &str) -> Result<(), String> {
             let mut scores_spans: Vec<(usize,Span)> = Span::random_all(word.len()).iter()
                 .flat_map(|span_base| {
-                    self.random_offsets(span_base).iter()
+                    self.random_offsets(&span_base).iter()
                         .filter_map(|(ro,co)| {
-                            let mut span = *span_base;
+                            let mut span = span_base.clone();
                             span.offset(*ro,*co);
                             let ws = WordSpan::new(word.to_string(), &span);
                             let score = self.wordspan_score(&ws)?;
@@ -76,12 +76,12 @@ impl WSGen {
                         .collect::<Vec<_>>()
                 })
                 .collect();
-            scores_spans.sort_by_key(|a| a.0);
+            scores_spans.sort_by(|a,b| a.0.cmp(&b.0));
             let spans: Vec<Span> = scores_spans.into_iter()
                 .map(|(_,s)| s)
                 .collect();
             if spans.is_empty() {
-                Err("No possible placements!".to_string())
+                Err(format!("No possible placements!"))
             } else {
                 self.word_spans.insert(word.to_string(), spans);
                 self.word = Some(word.to_string());
@@ -95,7 +95,7 @@ impl WSGen {
             self.word = None;
             Ok(word)
         } else {
-            Err("No word loaded".to_string())
+            Err(format!("No word loaded"))
         }
     }
 
@@ -106,7 +106,7 @@ impl WSGen {
             self.unapply_span(&wordspan.span());
             Ok(word)
         } else {
-            Err("Nowhere to backtrack".to_string())
+            Err(format!("Nowhere to backtrack"))
         }
     }
 
@@ -118,13 +118,13 @@ impl WSGen {
                     self.apply_wordspan(&wordspan);
                     Ok(wordspan)
                 } else {
-                    Err("apply: No more spans for word!".to_string())
+                    Err(format!("apply: No more spans for word!"))
                 }
             } else {
-                Err("apply: No span for word loaded".to_string())
+                Err(format!("apply: No span for word loaded"))
             }
         } else {
-            Err("apply: No word loaded".to_string())
+            Err(format!("apply: No word loaded"))
         }
     }
 

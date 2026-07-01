@@ -10,6 +10,50 @@ use crate::wordsearch::WordSearch;
 use crate::grid::Grid;
 use crate::tui::run;
 
+fn show_grid(grid: &Grid) {
+    println!();
+    for row in grid.grid().iter() {
+        for l in row.iter() {
+            if let Some(l) = l {
+                print!("{} ", l);
+            } else {
+                print!("  ");
+            }
+        }
+        println!();
+    }
+
+}
+
+fn show_grid_and_solution(grid: &Grid, solution: &Grid) {
+    println!();
+    for (grow, srow) in grid.grid().iter().zip(solution.grid().iter()) {
+        for l in grow.iter() {
+            if let Some(l) = l {
+                print!("{} ", l);
+            } else {
+                print!("  ");
+            }
+        }
+
+        print!("   ");
+        for l in srow.iter() {
+            if let Some(l) = l {
+                print!("{} ", l);
+            } else {
+                print!("  ");
+            }
+        }
+        println!();
+    }
+
+}
+
+
+
+
+
+
 
 pub fn wsbt() {
 
@@ -22,7 +66,7 @@ pub fn wsbt() {
 //    ];
     let ws = WordSearch::new(&words);
     let (puzzle, solution) = ws.generate_puzzle(14).unwrap();
-    let _ = run(puzzle, solution);
+    run(puzzle, solution);
     
 }
 
