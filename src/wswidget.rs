@@ -1,16 +1,13 @@
 use ratatui::{
     self,
     buffer::Buffer,
-    layout::{ Rect, Constraint, Layout, Alignment, },
-    style::{ Stylize, Style, Color },
-    text::{ Span as RatSpan, Line },
-    widgets::{ Widget, Paragraph, Block, Borders },
-    widgets::canvas::{ Canvas, Circle },
+    layout::{ Rect, Constraint, Layout, Alignment },
+    style::{ Style, Color },
+    widgets::{ Widget, Paragraph},
 };
 use std::collections::HashMap;
 
 use crate::Grid;
-use crate::span::Span;
 
 
 pub struct WSWidget {
@@ -46,20 +43,20 @@ impl WSWidget {
         self.cell_styles.insert(cell, style);
     }
 
-    pub fn cell_at(&self, area: &Rect, row: u16, column: u16) -> Option<(usize, usize)> {
+    pub fn cell_at(&self, area: Rect, row: u16, column: u16) -> Option<(usize, usize)> {
         let cr = self.cell_regions(area)
             .into_iter()
             .find(|cr| cr.1.contains((column,row).into()))?;
         Some(cr.0)
     }
 
-    pub fn cell_regions(&self, area: &Rect) -> Vec<((usize,usize), Rect)> {
+    pub fn cell_regions(&self, area: Rect) -> Vec<((usize,usize), Rect)> {
         let mut u = Vec::new();
         let size = self.grid.size();
         let vcs: Vec<_> = (0..size).map(|_| Constraint::Length(1)).collect();
         let hcs: Vec<_> = (0..size).map(|_| Constraint::Length(3)).collect();
 
-        let vchunks = Layout::vertical(vcs.clone()).split(*area);
+        let vchunks = Layout::vertical(vcs.clone()).split(area);
         for (vchunk, r) in vchunks.iter().zip(0..) {
             let rchunks = Layout::horizontal(hcs.clone()).split(*vchunk);
             for (chunk, c) in rchunks.iter().zip(0..) {
@@ -70,14 +67,16 @@ impl WSWidget {
     }
 
     pub fn render_grid(&self, area: Rect, buf: &mut Buffer) {
-        for (cell, region) in self.cell_regions(&area).iter() {
+        for (cell, region) in self.cell_regions(area) {
             let default_style = Style::default();
-            let style = self.cell_styles.get(cell).or(Some(&default_style)).unwrap();
+            let style = self.cell_styles
+                .get(&cell)
+                .unwrap_or(&default_style);
             if let Some(c) = self.grid.get(cell.0, cell.1) {
-                Paragraph::new(format!("{}", c))
+                Paragraph::new(format!("{c}"))
                     .style(*style)
                     .alignment(Alignment::Center)
-                    .render(*region, buf);
+                    .render(region, buf);
             }
         }
     }

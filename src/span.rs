@@ -1,7 +1,6 @@
 use rand::prelude::SliceRandom;
 use std::cmp::Ordering;
 
-use crate::Grid;
 
 #[derive(Debug, PartialEq, Clone, Copy, Hash, Eq)]
 pub enum SpanDir {
@@ -41,7 +40,7 @@ impl WordSpan {
     }
 
     pub fn span(&self) -> Span {
-        self.span.clone()
+        self.span
     }
 }
 
@@ -65,13 +64,13 @@ impl Span {
 
     pub fn all(length: usize) -> Vec<Self> {
         let mut spans = Vec::new();
-        for dir in [SpanDir::H, SpanDir::V, SpanDir::L, SpanDir::R].iter() {
+        for dir in &[SpanDir::H, SpanDir::V, SpanDir::L, SpanDir::R] {
             let start = match dir {
                 SpanDir::L => (0, length - 1),
                 _ => (0, 0)
             };
             let mut span = Span::new(start.0, start.1, length, *dir);
-            spans.push(span.clone());
+            spans.push(span);
             span.reverse();
             spans.push(span);
         }
@@ -91,19 +90,15 @@ impl Span {
 
     pub fn max_row(&self) -> usize {
         match self.dir {
-            SpanDir::V => self.pos.0 + self.len - 1,
-            SpanDir::L => self.pos.0 + self.len - 1,
+            SpanDir::V | SpanDir::L | SpanDir::R => self.pos.0 + self.len - 1,
             SpanDir::H => self.pos.0,
-            SpanDir::R => self.pos.0 + self.len - 1,
         }
     }
 
     pub fn max_column(&self) -> usize {
         match self.dir {
-            SpanDir::V => self.pos.1,
-            SpanDir::L => self.pos.1,
-            SpanDir::R => self.pos.1 + self.len - 1,
-            SpanDir::H => self.pos.1 + self.len - 1,
+            SpanDir::V | SpanDir::L => self.pos.1,
+            SpanDir::R | SpanDir::H => self.pos.1 + self.len - 1,
         }
     }
 
@@ -167,17 +162,9 @@ impl Span {
             _ => { return None; }
         };
         Some(Self {
-            pos, dir, len, reverse
+            pos, len, dir, reverse
         })
     }
 
-    pub fn grid_word(&self, grid: &Grid) -> Option<String> {
-        let mut word = Vec::new();
-        for cell in self.span()? {
-            let l = grid.get(cell.0, cell.1)?;
-            word.push(l);
-        }
-        Some(word.iter().collect())
-    }
 
 }

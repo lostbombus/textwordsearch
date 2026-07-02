@@ -2,20 +2,24 @@
 use std::{sync::mpsc, thread};
 use std::time::{Duration, Instant};
 use color_eyre::{Result};
-use crossterm::event::{self, Event as CrosstermEvent, KeyEvent, KeyEventKind, MouseEvent, MouseEventKind};
+use crossterm::event::{self, Event as CrosstermEvent, KeyEvent, KeyEventKind, MouseEvent};
 
 #[derive(Debug, Clone, Copy)]
 pub enum Event {
+    #[expect(unused)]
     Tick(Duration),
     Key(KeyEvent),
+    #[expect(unused)]
     Resize(u16,u16),
     Mouse(MouseEvent)
 }
 
 #[derive(Debug)]
 pub struct EventHandler {
+    #[expect(unused)]
     sender: mpsc::Sender<Event>,
     receiver: mpsc::Receiver<Event>,
+    #[expect(unused)]
     handler: thread::JoinHandle<()>,
 }
 

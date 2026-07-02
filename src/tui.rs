@@ -1,6 +1,6 @@
 use color_eyre::{
     self,
-    eyre::{bail, WrapErr},
+    eyre::{ WrapErr},
     Result,
 };
 use ratatui::{
@@ -15,7 +15,6 @@ use ratatui::{
 use crossterm:: {
     self,
     event::{ KeyEvent, KeyCode, KeyModifiers, MouseEvent },
-    terminal::{ size },
 };
 use crossterm::event::{DisableMouseCapture, EnableMouseCapture};
 use crate::events::{
@@ -67,7 +66,7 @@ impl Tui {
     pub fn run(&mut self, terminal: &mut DefaultTerminal) -> Result<()> {
         while !self.exit {
             terminal.draw(|frame| self.update(frame))?;
-            self.handle_events().wrap_err("handle events failed");
+            let _ = self.handle_events().wrap_err("handle events failed");
         }
         Ok(())
     }
@@ -82,27 +81,27 @@ impl Tui {
         self.exit = true;
     }
 
-    fn handle_key_event(&mut self, key_event: KeyEvent) -> Result<()> {
+    fn handle_key_event(&mut self, key_event: KeyEvent) {
         match key_event.code {
             KeyCode::Char('q') if key_event.modifiers == KeyModifiers::CONTROL
-                => Ok(self.exit()),
-            _ => Ok(()),
+                => self.exit(),
+            _ => {},
         }
     }
 
     fn set_grid_styles(&mut self) {
         
-        for ws in self.solved.iter() {
-            for cell in ws.span().span().unwrap().iter() {
-                self.wswidget.cell_highlight(*cell);
+        for ws in &self.solved {
+            for cell in ws.span().span().unwrap() {
+                self.wswidget.cell_highlight(cell);
             }
         }
 
     }
 
-    fn handle_mouse_event(&mut self, mouse_event: MouseEvent) -> Result<()> {
+    fn handle_mouse_event(&mut self, mouse_event: MouseEvent) {
         if let Some(area) = self.grid_area {
-            let mcell = self.wswidget.cell_at(&area, mouse_event.row, mouse_event.column);
+            let mcell = self.wswidget.cell_at(area, mouse_event.row, mouse_event.column);
             let mselected = self.selected;
             match (mcell, mselected) {
                 (Some(cell), Some(selected)) => {
@@ -133,22 +132,24 @@ impl Tui {
                         self.selected = Some(cell);
                     }
                 },
-                (None, Some(selected)) => {
-
-                },
-                (None, None) => {
+                (None, Some(_) | None) => {
 
                 },
             }
         }
-        Ok(())
     }
 
 
     fn handle_events(&mut self) -> Result<()> {
         match self.event_handler.next()? {
-            Event::Key(k) => self.handle_key_event(k),
-            Event::Mouse(m) => self.handle_mouse_event(m),
+            Event::Key(k) => {
+                self.handle_key_event(k);
+                Ok(())
+            },
+            Event::Mouse(m) => {
+                self.handle_mouse_event(m);
+                Ok(())
+            },
             _ => Ok(()),
         }
     }
@@ -163,7 +164,7 @@ impl Tui {
 
     fn draw_words(&self, frame: &mut Frame, area: Rect) {
         let mut w = Vec::new();
-        for ws in self.solution.iter() {
+        for ws in &self.solution {
             let u = format!(" {} ", ws.word());
             let u = if self.solved.contains(ws) {
                 RatSpan::styled(u, Style::new().black().on_green())

@@ -29,7 +29,7 @@ impl WSGen {
 
     fn wordspan_score(&self, wordspan: &WordSpan) -> Option<usize> {
         let mut score = 0;
-        for (r,c,l) in wordspan.wordspan().unwrap().iter() {
+        for (r,c,l) in &wordspan.wordspan().unwrap() {
             if let Some(g) = self.grid.get(*r,*c) {
                 if *l == g {
                     score += 1;
@@ -65,9 +65,9 @@ impl WSGen {
     pub fn load_word(&mut self, word: &str) -> Result<(), String> {
             let mut scores_spans: Vec<(usize,Span)> = Span::random_all(word.len()).iter()
                 .flat_map(|span_base| {
-                    self.random_offsets(&span_base).iter()
+                    self.random_offsets(span_base).iter()
                         .filter_map(|(ro,co)| {
-                            let mut span = span_base.clone();
+                            let mut span = *span_base;
                             span.offset(*ro,*co);
                             let ws = WordSpan::new(word.to_string(), &span);
                             let score = self.wordspan_score(&ws)?;
@@ -76,12 +76,12 @@ impl WSGen {
                         .collect::<Vec<_>>()
                 })
                 .collect();
-            scores_spans.sort_by(|a,b| a.0.cmp(&b.0));
+            scores_spans.sort_by_key(|a| a.0);
             let spans: Vec<Span> = scores_spans.into_iter()
                 .map(|(_,s)| s)
                 .collect();
             if spans.is_empty() {
-                Err(format!("No possible placements!"))
+                Err("No possible placements!".to_string())
             } else {
                 self.word_spans.insert(word.to_string(), spans);
                 self.word = Some(word.to_string());
@@ -95,7 +95,7 @@ impl WSGen {
             self.word = None;
             Ok(word)
         } else {
-            Err(format!("No word loaded"))
+            Err("No word loaded".to_string())
         }
     }
 
@@ -106,7 +106,7 @@ impl WSGen {
             self.unapply_span(&wordspan.span());
             Ok(word)
         } else {
-            Err(format!("Nowhere to backtrack"))
+            Err("Nowhere to backtrack".to_string())
         }
     }
 
@@ -114,22 +114,22 @@ impl WSGen {
         if let Some(word) = self.word.clone() {
             if let Some(spans) = self.word_spans.get_mut(&word) {
                 if let Some(span) = spans.pop() {
-                    let wordspan = WordSpan::new(word.to_string(), &span);
+                    let wordspan = WordSpan::new(word.clone(), &span);
                     self.apply_wordspan(&wordspan);
                     Ok(wordspan)
                 } else {
-                    Err(format!("apply: No more spans for word!"))
+                    Err("apply: No more spans for word!".to_string())
                 }
             } else {
-                Err(format!("apply: No span for word loaded"))
+                Err("apply: No span for word loaded".to_string())
             }
         } else {
-            Err(format!("apply: No word loaded"))
+            Err("apply: No word loaded".to_string())
         }
     }
 
     fn unapply_span(&mut self, span: &Span) {
-        for (r,c) in span.span().unwrap().iter() {
+        for (r,c) in &span.span().unwrap() {
             if let Some(n) = self.overlaps.get(&(*r,*c)) {
                 if *n > 1 {
                     self.overlaps.insert((*r,*c), n-1);
